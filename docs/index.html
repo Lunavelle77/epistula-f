@@ -1,1 +1,376 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Epistula ad Vi.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
+    body {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 45%, #211317 0%, #0b0a0c 100%);
+      color: #ede6e3;
+      font-family: Georgia, "Times New Roman", serif;
+      padding: 20px;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .starfield {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    .star-line {
+      fill: none;
+      stroke: #e4d8b4;
+      stroke-width: 1.15;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 100;
+      stroke-dashoffset: 100;
+      opacity: 0.3;
+      animation: drawStar 6.5s ease-in-out infinite alternate, fadeStar 8s ease-in-out infinite;
+    }
+
+    .star-line.soft {
+      stroke-width: 0.9;
+      opacity: 0.2;
+      animation-duration: 9s, 11s;
+    }
+
+    .star-dot {
+      fill: #e4d8b4;
+      opacity: 0.28;
+      animation: twinkleDot 5s ease-in-out infinite;
+    }
+
+    @keyframes drawStar {
+      0% {
+        stroke-dashoffset: 100;
+      }
+      55%, 100% {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    @keyframes fadeStar {
+      0%, 100% {
+        opacity: 0.14;
+      }
+      50% {
+        opacity: 0.42;
+      }
+    }
+
+    @keyframes twinkleDot {
+      0%, 100% {
+        opacity: 0.12;
+        transform: scale(0.85);
+      }
+      50% {
+        opacity: 0.45;
+        transform: scale(1.15);
+      }
+    }
+
+    .hint,
+    .envelope-box {
+      position: relative;
+      z-index: 20;
+    }
+
+    .hint {
+      margin-bottom: 18px;
+      font-size: 14px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #c9b8b8;
+      transition: opacity 0.4s ease;
+      text-align: center;
+    }
+
+    .hint.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .envelope-box {
+      width: min(92vw, 480px);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.65s ease, opacity 0.65s ease;
+    }
+
+    .envelope-box:hover {
+      transform: translateY(-4px) scale(1.015);
+    }
+
+    .envelope-box.opening {
+      transform: translateY(36px) scale(0.92);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .envelope-box img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      border: 1px solid #4a1c24;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.78);
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 9, 11, 0.78);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.65s ease;
+      z-index: 10;
+    }
+
+    .modal.visible {
+      opacity: 1;
+      pointer-events: auto;
+      z-index: 25;
+      background: transparent;
+    }
+
+    /* Окреме затемнення під зірками, коли відкрите письмо */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 9, 11, 0.86);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.65s ease;
+      z-index: 12;
+    }
+
+    .backdrop.visible {
+      opacity: 1;
+    }
+
+    .paper {
+      position: relative;
+      z-index: 26;
+      width: 100%;
+      max-width: min(92vw, 560px);
+      max-height: 78vh;
+      overflow-y: auto;
+      background: #161113;
+      border: 1px solid #5e202c;
+      border-radius: 8px;
+      padding: 10px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.88);
+      transform: translateY(32px) scale(0.96);
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+.modal.visible .paper {
+      transform: translateY(0) scale(1);
+    }
+
+    .paper img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 4px;
+    }
+
+    .paper img + img {
+      margin-top: 12px;
+    }
+
+    .controls {
+      position: relative;
+      z-index: 26;
+      margin-top: 16px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    button {
+      background: #211317;
+      color: #ede6e3;
+      border: 1px solid #6e2331;
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-size: 14px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.25s ease;
+    }
+
+    button:hover {
+      background: #381a22;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Затемнення під зірками, коли відкритий лист -->
+  <div class="backdrop" id="backdrop"></div>
+
+  <!-- Шар зірок (між фоном і конвертом/листом) -->
+  <svg class="starfield" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <!-- Великі 4-променеві зірки -->
+    <path class="star-line" pathLength="100" style="animation-delay: 0s, 0s;"
+      d="M170 110 L182 152 L224 164 L182 176 L170 218 L158 176 L116 164 L158 152 Z" />
+    <path class="star-line soft" pathLength="100" style="animation-delay: -2.2s, -3s;"
+      d="M1245 140 L1255 174 L1289 184 L1255 194 L1245 228 L1235 194 L1201 184 L1235 174 Z" />
+    <path class="star-line soft" pathLength="100" style="animation-delay: -4s, -5.5s;"
+      d="M210 680 L219 710 L249 719 L219 728 L210 758 L201 728 L171 719 L201 710 Z" />
+    <path class="star-line" pathLength="100" style="animation-delay: -1.4s, -4.2s;"
+      d="M1210 660 L1222 702 L1264 714 L1222 726 L1210 768 L1198 726 L1156 714 L1198 702 Z" />
+    <path class="star-line soft" pathLength="100" style="animation-delay: -3.1s, -1.8s;"
+      d="M120 430 L127 454 L151 461 L127 468 L120 492 L113 468 L89 461 L113 454 Z" />
+    <path class="star-line soft" pathLength="100" style="animation-delay: -5.2s, -2.5s;"
+      d="M1330 430 L1338 456 L1364 464 L1338 472 L1330 498 L1322 472 L1296 464 L1322 456 Z" />
+
+    <!-- 8-променева тонколінійна зірка -->
+    <path class="star-line soft" pathLength="100" style="animation-delay: -1.8s, -6s;"
+      d="M360 220 L360 272 M334 246 L386 246 M342 228 L378 264 M378 228 L342 264" />
+    <path class="star-line soft" pathLength="100" style="animation-delay: -4.4s, -3.6s;"
+      d="M1070 610 L1070 656 M1047 633 L1093 633 M1054 617 L1086 649 M1086 617 L1054 649" />
+
+    <!-- Дрібні іскри-хрестики -->
+    <path class="star-line soft" pathLength="100" style="animation-delay: -3s, -1s;"
+      d="M460 115 L460 143 M446 129 L474 129" />
+    <path class="star-line soft" pathLength="100" style="animation-delay: -5s, -7s;"
+      d="M990 110 L990 134 M978 122 L1002 122" />
+    <path class="star-line soft" pathLength="100" style="animation-delay: -2s, -8s;"
+      d="M520 790 L520 814 M508 802 L532 802" />
+    <path class="star-line soft" pathLength="100" style="animation-delay: -6s, -2s;"
+      d="M920 775 L920 801 M907 788 L933 788" />
+    <path class="star-line soft" pathLength="100" style="animation-delay: -0.8s, -4.8s;"
+      d="M280 350 L280 370 M270 360 L290 360" />
+    <path class="star-line soft" pathLength="100" style="animation-delay: -3.7s, -6.4s;"
+      d="M1150 320 L1150 340 M1140 330 L1160 330" />
+
+    <!-- Маленькі крапки-зірки -->
+    <circle class="star-dot" cx="310" cy="145" r="2.1" style="animation-delay: -1s;" />
+    <circle class="star-dot" cx="610" cy="95" r="1.6" style="animation-delay: -3.2s;" />
+    <circle class="star-dot" cx="840" cy="115" r="1.8" style="animation-delay: -2.1s;" />
+    <circle class="star-dot" cx="1120" cy="160" r="2.0" style="animation-delay: -4.4s;" />
+    <circle class="star-dot" cx="150" cy="570" r="1.7" style="animation-delay: -0.5s;" />
+<circle class="star-dot" cx="340" cy="610" r="1.5" style="animation-delay: -2.8s;" />
+    <circle class="star-dot" cx="1310" cy="590" r="1.9" style="animation-delay: -3.9s;" />
+    <circle class="star-dot" cx="730" cy="830" r="1.6" style="animation-delay: -1.7s;" />
+  </svg>
+
+  <p class="hint" id="hint">Нажмите на конверт, чтобы открыть письмо :P</p>
+
+  <div class="envelope-box" id="envelopeBox">
+    <img src="envelope.png" alt="Конверт" />
+  </div>
+
+  <div class="modal" id="letterModal">
+    <div class="paper">
+      <img src="letter.jpg" alt="Рукописное письмо" />
+      <!-- Если страниц несколько, добавляй строки ниже: -->
+      <!-- <img src="letter-2.jpg" alt="Страница 2" /> -->
+    </div>
+
+    <div class="controls">
+      <button type="button" id="musicBtn">Пауза</button>
+      <button type="button" id="closeBtn">Закрыть</button>
+    </div>
+  </div>
+
+  <audio id="bgMusic" loop playsinline preload="auto">
+    <source src="music.mp3" type="audio/mpeg" />
+  </audio>
+
+  <script>
+    const envelopeBox = document.getElementById('envelopeBox');
+    const hint = document.getElementById('hint');
+    const modal = document.getElementById('letterModal');
+    const backdrop = document.getElementById('backdrop');
+    const musicBtn = document.getElementById('musicBtn');
+    const closeBtn = document.getElementById('closeBtn');
+    const music = document.getElementById('bgMusic');
+
+    music.loop = true;
+
+    let isOpening = false;
+    let manualPause = false;
+
+    function startMusic() {
+      manualPause = false;
+      music.play()
+        .then(() => {
+          musicBtn.textContent = 'Пауза';
+        })
+        .catch(() => {
+          musicBtn.textContent = 'Включить музыку';
+        });
+    }
+
+    music.addEventListener('ended', () => {
+      if (manualPause) return;
+      music.currentTime = 0;
+      music.play().catch(() => {});
+    });
+
+    envelopeBox.addEventListener('click', () => {
+      if (isOpening) return;
+      isOpening = true;
+
+      envelopeBox.classList.add('opening');
+      hint.classList.add('hidden');
+      startMusic();
+
+      setTimeout(() => {
+        backdrop.classList.add('visible');
+        modal.classList.add('visible');
+      }, 550);
+    });
+
+    musicBtn.addEventListener('click', () => {
+      if (music.paused) {
+        startMusic();
+      } else {
+        manualPause = true;
+        music.pause();
+        musicBtn.textContent = 'Включить музыку';
+      }
+    });
+
+    closeBtn.addEventListener('click', () => {
+      backdrop.classList.remove('visible');
+      modal.classList.remove('visible');
+      setTimeout(() => {
+        envelopeBox.classList.remove('opening');
+        hint.classList.remove('hidden');
+        isOpening = false;
+      }, 450);
+    });
+  </script>
+</body>
+</html>
